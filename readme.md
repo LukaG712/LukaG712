@@ -1,2 +1,1 @@
-![til](./lynx1.gif)
-![til](./Lynx1.gif)
+![til](./lynx2.gif)
