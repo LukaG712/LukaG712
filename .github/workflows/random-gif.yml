@@ -1,0 +1,35 @@
+name: Random README GIF
+
+on:
+  schedule:
+    - cron: "0 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  choose-gif:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Randomly choose a GIF
+        id: choose
+        run: |
+          gif=$(printf '%s\n' 'Lynx1.gif' 'lynx2.gif' | shuf -n 1)
+          printf '![til](./%s)\n' "$gif" > readme.md
+          echo "gif=$gif" >> "$GITHUB_OUTPUT"
+
+      - name: Commit README when it changes
+        run: |
+          if git diff --quiet -- readme.md; then
+            echo "README already displays ${{ steps.choose.outputs.gif }}"
+            exit 0
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add readme.md
+          git commit -m "Randomly switch README GIF"
+          git push
